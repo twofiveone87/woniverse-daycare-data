@@ -6,7 +6,7 @@
 - 휴지·폐지 시설은 제외한다(운영현황 '휴지', 또는 폐지일자가 있는 시설).
 - 한 시·도의 결과가 이전 파일보다 30% 넘게 줄면 덮어쓰지 않고 report.json에 남긴다.
 """
-import json, os, sys, time, datetime, urllib.request, urllib.parse
+import json, os, sys, time, datetime, gzip, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 
 API = "http://api.childcare.go.kr/mediate/rest/cpmsapi030/cpmsapi030/request"
@@ -15,6 +15,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_CALLS = 295
 TYPES = ["국공립", "사회복지법인", "법인·단체등", "민간", "가정", "협동", "직장"]
 TYPE_ALIAS = {"부모협동": "협동", "법인·단체": "법인·단체등", "법인단체등": "법인·단체등"}
+# API가 아직 예전 시군구 코드를 쓰는 곳(2026-12-18 점검): 여주 41730, 당진 44830, 제주 49110·49130
+EXTRA = {"41": ["41730"], "44": ["44830"], "50": ["49110", "49130"]}
+# 조회해도 비어 있는 코드(상위 시나 예전 코드로 받음): 호출 아끼기
+SKIP = {"41465", "41670", "43745", "44133", "44250", "44270", "47111", "47113", "50110", "50130"}
 COLS = ["sgg", "name", "type", "cap", "cur", "lat", "lng", "bus", "cctv", "play", "staff", "addr"]
 calls = 0
 net_fail = 0  # 연속 연결 실패 수
@@ -78,8 +82,10 @@ def main():
             print(f"{sd} {sdname}: 오늘 이미 받음, 건너뜀", flush=True)  # 중간에 멈춘 뒤 다시 돌릴 때 호출 아끼기
             continue
         names = {nm: code for code, nm in sggs}
-        queries = [code for code, _ in sggs]
+        queries = [code for code, _ in sggs if code not in SKIP]
         queries += sorted({c[:4] + "0" for c, nm in sggs if " " in nm})  # 구가 있는 시 단위 코드
+        queries += EXTRA.get(sd, [])
+        raw = []
         rows, seen, base = [], set(), ""
         for ar in queries:
             st, items = get(ar)
@@ -96,12 +102,12 @@ def main():
                 if key in seen:
                     continue
                 seen.add(key)
-                sg = (x.get("sigunguname") or "").strip()
+                raw.append(x)
                 addr = x.get("craddr", "")
-                code = names.get(sg)
-                if not code:  # '수원시'처럼 시 단위로 온 경우 주소로 구를 찾는다
-                    cand = [c for nm, c in names.items() if nm.startswith(sg + " ") and nm.split(" ")[-1] in addr]
-                    code = cand[0] if len(cand) == 1 else (ar if ar in names.values() else None)
+                # 시군구는 주소로 정한다(응답의 시군구명이 비어 오고, 예전 코드로 묶여 오는 곳이 있음)
+                toks = set(addr.split()[:4])
+                cand = sorted(((len(nm), c) for nm, c in names.items() if all(t in toks for t in nm.split())), reverse=True)
+                code = cand[0][1] if cand else (ar if ar in names.values() else None)
                 if not code:
                     report["unmapped"] += 1
                     continue
@@ -136,7 +142,12 @@ def main():
                        "lic": "저작자와 출처를 표시하면 비영리 목적의 변경 및 자유이용 허락",
                        "types": TYPES, "cols": COLS, "rows": rows},
                       open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        info["missing"] = [nm for c, nm in sggs if c not in {r[0] for r in rows}]
         report["sido"][sd] = info
+        if raw and not info.get("kept_previous"):  # 전체 항목 원본(나중 기능용)
+            os.makedirs(os.path.join(ROOT, "raw"), exist_ok=True)
+            with gzip.open(os.path.join(ROOT, "raw", f"{sd}.json.gz"), "wt", encoding="utf-8") as g:
+                json.dump(raw, g, ensure_ascii=False, separators=(",", ":"))
         print(f"{sd} {sdname}: {len(rows)}곳 (이전 {prev})", flush=True)
 
     report["calls"] = calls
