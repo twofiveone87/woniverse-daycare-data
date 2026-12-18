@@ -1,0 +1,88 @@
+{
+ "run": "2026-12-18",
+ "sido": {
+  "11": {
+   "rows": 762,
+   "prev": 0,
+   "missing": []
+  },
+  "26": {
+   "rows": 367,
+   "prev": 0,
+   "missing": []
+  },
+  "27": {
+   "rows": 312,
+   "prev": 0,
+   "missing": []
+  },
+  "28": {
+   "rows": 393,
+   "prev": 0,
+   "missing": []
+  },
+  "30": {
+   "rows": 244,
+   "prev": 0,
+   "missing": []
+  },
+  "31": {
+   "rows": 179,
+   "prev": 0,
+   "missing": []
+  },
+  "36": {
+   "rows": 66,
+   "prev": 0,
+   "missing": []
+  },
+  "41": {
+   "rows": 2050,
+   "prev": 0,
+   "missing": []
+  },
+  "51": {
+   "rows": 347,
+   "prev": 0,
+   "missing": []
+  },
+  "43": {
+   "rows": 307,
+   "prev": 0,
+   "missing": []
+  },
+  "44": {
+   "rows": 484,
+   "prev": 0,
+   "missing": []
+  },
+  "52": {
+   "rows": 458,
+   "prev": 0,
+   "missing": []
+  },
+  "12": {
+   "rows": 744,
+   "prev": 0,
+   "missing": []
+  },
+  "47": {
+   "rows": 606,
+   "prev": 0,
+   "missing": []
+  },
+  "48": {
+   "rows": 630,
+   "prev": 0,
+   "missing": []
+  },
+  "50": {
+   "rows": 121,
+   "prev": 0,
+   "missing": []
+  }
+ },
+ "empty": [],
+ "errors": [],
+ "calls": 512
+}
