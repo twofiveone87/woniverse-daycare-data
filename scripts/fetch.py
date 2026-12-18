@@ -66,6 +66,10 @@ def main():
     stop = None
 
     for sd, (sdname, sggs) in RG.items():
+        path = os.path.join(ROOT, "data", f"{sd}.json")
+        if os.path.exists(path) and json.load(open(path, encoding="utf-8")).get("fetched") == today:
+            print(f"{sd} {sdname}: 오늘 이미 받음, 건너뜀", flush=True)  # 중간에 멈춘 뒤 다시 돌릴 때 호출 아끼기
+            continue
         names = {nm: code for code, nm in sggs}
         queries = [code for code, _ in sggs]
         queries += sorted({c[:4] + "0" for c, nm in sggs if " " in nm})  # 구가 있는 시 단위 코드
@@ -109,7 +113,6 @@ def main():
             time.sleep(0.3)
         if stop:
             break
-        path = os.path.join(ROOT, "data", f"{sd}.json")
         prev = 0
         if os.path.exists(path):
             prev = len(json.load(open(path, encoding="utf-8")).get("rows", []))
