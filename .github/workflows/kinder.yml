@@ -1,0 +1,42 @@
+name: 유치원 공시정보 수집
+
+on:
+  schedule:
+    - cron: "47 18 2 * *"   # 매달 3일 03:47 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe(구조 점검) 또는 full(전체 수집)"
+        required: false
+        default: "full"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kinder
+  cancel-in-progress: false
+
+jobs:
+  kinder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 수집
+        env:
+          KINDER_API_KEY: ${{ secrets.KINDER_API_KEY }}
+          MODE: ${{ github.event.inputs.mode }}
+        run: python scripts/kinder.py
+      - name: 바뀐 자료 저장
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase -q || true
+          git add data/kg
+          git diff --cached --quiet || git commit -m "유치원 공시정보 갱신 $(TZ=Asia/Seoul date +%F)"
+          git push
