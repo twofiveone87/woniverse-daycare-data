@@ -17,6 +17,7 @@ TYPES = ["국공립", "사회복지법인", "법인·단체등", "민간", "가�
 TYPE_ALIAS = {"부모협동": "협동", "법인·단체": "법인·단체등", "법인단체등": "법인·단체등"}
 COLS = ["sgg", "name", "type", "cap", "cur", "lat", "lng", "bus", "cctv", "play", "staff", "addr"]
 calls = 0
+net_fail = 0  # 연속 연결 실패 수
 
 
 def num(x, f=int):
@@ -28,18 +29,24 @@ def num(x, f=int):
 
 def get(arcode):
     """한 시·군·구를 조회해 (상태, item 목록)을 돌려준다."""
-    global calls
+    global calls, net_fail
+    if net_fail >= 6:
+        return "NETDOWN", []
     q = urllib.parse.urlencode({"key": KEY, "arcode": arcode, "stcode": ""})
     for attempt in range(3):
         if calls >= MAX_CALLS:
             return "LIMIT", []
         calls += 1
         try:
-            with urllib.request.urlopen(f"{API}?{q}", timeout=60) as r:
+            with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
                 body = r.read().decode("utf-8", "replace")
+            net_fail = 0
             break
         except Exception as e:  # 주소(키 포함)는 출력하지 않는다
-            print(f"  {arcode}: 연결 실패 {type(e).__name__} (시도 {attempt + 1})", flush=True)
+            net_fail += 1
+            print(f"  {arcode}: 연결 실패 {type(e).__name__} {getattr(e, 'reason', '')} (시도 {attempt + 1})", flush=True)
+            if net_fail >= 6:
+                return "NETDOWN", []
             time.sleep(5 * (attempt + 1))
     else:
         return "NET", []
@@ -76,7 +83,7 @@ def main():
         rows, seen, base = [], set(), ""
         for ar in queries:
             st, items = get(ar)
-            if st in ("INFO-100", "INFO-300", "INFO-400", "LIMIT"):
+            if st in ("INFO-100", "INFO-300", "INFO-400", "LIMIT", "NETDOWN"):
                 stop = st
                 break
             if st != "OK":
@@ -110,7 +117,7 @@ def main():
                              la, lo,
                              1 if x.get("crcargbname") == "운영" else 0,
                              num(x.get("cctvinstlcnt")), num(x.get("plgrdco")), num(x.get("chcrtescnt")), addr])
-            time.sleep(0.3)
+            time.sleep(1)
         if stop:
             break
         prev = 0
@@ -125,7 +132,7 @@ def main():
             rows.sort(key=lambda r: (r[0], r[1]))
             json.dump({"sido": sd, "base": b, "fetched": today,
                        "src": "어린이집정보공개포털 보육정보공개 API · 어린이집별 기본정보 조회",
-                       "org": "교육부", "mgr": "한국사회보장정보원", "cycle": "OPEN API(실시간)",
+                       "org": "교육부", "mgr": "한국사회보장정보원", "cycle": "매달 3일 자동 수집",
                        "lic": "저작자와 출처를 표시하면 비영리 목적의 변경 및 자유이용 허락",
                        "types": TYPES, "cols": COLS, "rows": rows},
                       open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
