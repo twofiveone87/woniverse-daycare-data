@@ -98,15 +98,17 @@ def main():
                 rep["empty"].append(code)
             s = all_items("schoolBus", sd, code) or []
             for x in s:
-                bus[x.get("kinderCode")] = x
+                bus[x.get("kindercode")] = {k: v for k, v in x.items() if k.startswith(("vhcl", "opra", "dclr", "psg"))}
             for x in b:
-                k = x.get("kinderCode")
+                k = x.get("kindercode")
                 if not k or k in seen:
                     continue
                 seen.add(k)
                 addr = x.get("addr", "") or ""
                 toks = set(addr.split()[:4])
                 cand = sorted(((len(n), c) for n, c in names.items() if all(t in toks for t in n.split())), reverse=True)
+                for drop in ("key", "rppnname", "ldgrname", "faxno"):  # 개인 이름·불필요 항목 빼기
+                    x.pop(drop, None)
                 x["_sgg"] = cand[0][1] if cand else code
                 x["_bus"] = bus.get(k)
                 rows.append(x)
