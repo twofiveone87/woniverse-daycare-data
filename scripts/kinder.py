@@ -69,7 +69,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "data", "kg"), exist_ok=True)
     if MODE == "probe":
         res = {}
-        for op in ("basicInfo2", "schoolBus"):
+        for op in ("schoolMeal",):
             body = get(op, "27", "27140")
             its, j = items_of(body or "")
             res[op] = {"top": list(j.keys()) if isinstance(j, dict) else type(j).__name__,
