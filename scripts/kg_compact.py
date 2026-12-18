@@ -28,6 +28,6 @@ for p in sorted(glob.glob("data/kg/[0-9]*.json")):
     out.sort(key=lambda x: (x[0], x[1])); tms = sorted({x[18] for x in out})
     json.dump({"sido": d["sido"], "kind": "kg", "fetched": d["fetched"], "timing": tms[-1], "timings": tms,
                "src": "유치원알리미 OPEN API · 일반현황·통학차량현황·급식운영현황", "org": "교육부", "mgr": "한국교육학술정보원",
-               "lic": "공공누리 제3유형(출처표시, 변경금지)", "cycle": "매달 3일 자동 수집(공시는 연 2회)", "rows": out},
+               "lic": "공공누리 제3유형(출처표시, 변경금지)", "cycle": "공시(4월·10월) 뒤 5월·11월 자동 수집", "rows": out},
               open(os.path.join(OUT, f"{d['sido']}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(d["sido"], len(out))
