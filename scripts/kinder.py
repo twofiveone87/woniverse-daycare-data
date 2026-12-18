@@ -69,7 +69,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "data", "kg"), exist_ok=True)
     if MODE == "probe":
         res = {}
-        for op in ("schoolMeal",):
+        for op in ("basicInfo2", "schoolBus", "schoolMeal"):
             body = get(op, "27", "27140")
             its, j = items_of(body or "")
             res[op] = {"top": list(j.keys()) if isinstance(j, dict) else type(j).__name__,
@@ -85,7 +85,7 @@ def main():
     rep = {"run": today, "sido": {}, "empty": [], "errors": []}
     for sd, (sdname, sggs) in RG.items():
         names = {nm: c for c, nm in sggs}
-        rows, bus, seen = [], {}, set()
+        rows, bus, meal, seen = [], {}, {}, set()
         for code, nm in sggs:
             if fails >= 8:
                 rep["errors"].append("연결이 계속 실패해 멈춤")
@@ -97,6 +97,9 @@ def main():
             if not b:
                 rep["empty"].append(code)
             s = all_items("schoolBus", sd, code) or []
+            for x in all_items("schoolMeal", sd, code) or []:
+                meal[x.get("kindercode")] = {"way": x.get("mlsr_oprn_way_tp_cd"), "ntrt": x.get("ntrt_tchr_agmt_yn"),
+                                             "ntrt_single": x.get("snge_agmt_ntrt_thcnt"), "ntrt_joint": x.get("cprt_agmt_ntrt_thcnt")}
             for x in s:
                 bus[x.get("kindercode")] = {k: v for k, v in x.items() if k.startswith(("vhcl", "opra", "dclr", "psg"))}
             for x in b:
@@ -111,6 +114,7 @@ def main():
                     x.pop(drop, None)
                 x["_sgg"] = cand[0][1] if cand else code
                 x["_bus"] = bus.get(k)
+                x["_meal"] = meal.get(k)
                 rows.append(x)
             time.sleep(0.3)
         if fails >= 8:
@@ -121,7 +125,7 @@ def main():
         if rows and not (prev and len(rows) < prev * 0.7):
             tm = sorted({str(r.get("pbnttmng", "")) for r in rows if r.get("pbnttmng")})
             json.dump({"sido": sd, "fetched": today, "timing": tm[-1] if tm else "",
-                       "src": "유치원알리미 OPEN API · 일반현황·통학차량현황",
+                       "src": "유치원알리미 OPEN API · 일반현황·통학차량현황·급식운영현황",
                        "org": "교육부", "mgr": "한국교육학술정보원",
                        "lic": "공공누리 제3유형(출처표시, 변경금지)", "rows": rows},
                       open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
