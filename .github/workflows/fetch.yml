@@ -31,7 +31,7 @@ jobs:
           CHILDCARE_API_KEY: ${{ secrets.CHILDCARE_API_KEY }}
           PROBE: ${{ github.event.inputs.probe }}
         run: |
-          if [ -n "$PROBE" ]; then python scripts/probe.py; else python scripts/fetch.py; fi
+          if [ -n "$PROBE" ]; then python scripts/probe.py; else python scripts/fetch.py && python scripts/dc_extra.py; fi
       - name: 바뀐 자료 저장
         if: always()
         run: |
