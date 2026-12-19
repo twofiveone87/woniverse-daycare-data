@@ -1,11 +1,94 @@
 {
  "run": "2026-12-19",
- "calls": 6,
- "sido": {},
+ "calls": 263,
+ "sido": {
+  "11": {
+   "rows": 3872,
+   "prev": 3872,
+   "missing": []
+  },
+  "26": {
+   "rows": 1222,
+   "prev": 1222,
+   "missing": []
+  },
+  "27": {
+   "rows": 961,
+   "prev": 961,
+   "missing": []
+  },
+  "28": {
+   "rows": 1538,
+   "prev": 1538,
+   "missing": []
+  },
+  "30": {
+   "rows": 791,
+   "prev": 791,
+   "missing": []
+  },
+  "31": {
+   "rows": 509,
+   "prev": 509,
+   "missing": []
+  },
+  "36": {
+   "rows": 269,
+   "prev": 269,
+   "missing": []
+  },
+  "41": {
+   "rows": 7772,
+   "prev": 7160,
+   "missing": []
+  },
+  "51": {
+   "rows": 747,
+   "prev": 747,
+   "missing": []
+  },
+  "43": {
+   "rows": 781,
+   "prev": 781,
+   "missing": [
+    "증평군"
+   ]
+  },
+  "44": {
+   "rows": 1173,
+   "prev": 808,
+   "missing": [
+    "계룡시"
+   ]
+  },
+  "52": {
+   "rows": 829,
+   "prev": 829,
+   "missing": []
+  },
+  "12": {
+   "rows": 1571,
+   "prev": 1571,
+   "missing": []
+  },
+  "47": {
+   "rows": 1090,
+   "prev": 876,
+   "missing": []
+  },
+  "48": {
+   "rows": 1496,
+   "prev": 1496,
+   "missing": []
+  },
+  "50": {
+   "rows": 365,
+   "prev": 0,
+   "missing": []
+  }
+ },
  "empty": [],
- "errors": [
-  "11110:NET"
- ],
- "unmapped": 0,
- "stopped": "NETDOWN"
+ "errors": [],
+ "unmapped": 1,
+ "stopped": null
 }
