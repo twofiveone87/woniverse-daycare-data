@@ -1,58 +1,11 @@
 {
- "run": "2026-12-18",
- "calls": 197,
- "sido": {
-  "41": {
-   "rows": 7160,
-   "prev": 0
-  },
-  "51": {
-   "rows": 747,
-   "prev": 0
-  },
-  "43": {
-   "rows": 781,
-   "prev": 0
-  },
-  "44": {
-   "rows": 808,
-   "prev": 0
-  },
-  "52": {
-   "rows": 829,
-   "prev": 0
-  },
-  "12": {
-   "rows": 1571,
-   "prev": 0
-  },
-  "47": {
-   "rows": 876,
-   "prev": 0
-  },
-  "48": {
-   "rows": 1496,
-   "prev": 0
-  },
-  "50": {
-   "rows": 0,
-   "prev": 0,
-   "kept_previous": true
-  }
- },
- "empty": [
-  "41465:EMPTY",
-  "41670:EMPTY",
-  "43745:EMPTY",
-  "44133:EMPTY",
-  "44250:EMPTY",
-  "44270:EMPTY",
-  "47111:EMPTY",
-  "47113:EMPTY",
-  "50110:EMPTY",
-  "50130:EMPTY"
+ "run": "2026-12-19",
+ "calls": 6,
+ "sido": {},
+ "empty": [],
+ "errors": [
+  "11110:NET"
  ],
- "errors": [],
- "unmapped": 1047,
- "stopped": null
+ "unmapped": 0,
+ "stopped": "NETDOWN"
 }
